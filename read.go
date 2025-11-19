@@ -2,45 +2,29 @@ package main
 
 import (
 	"encoding/csv"
+	"flag"
 	"fmt"
 	"log"
 	"os"
 )
 
 const destination = "problems.csv"
+const timeLimit = 30
 
 // readCsvFile 就是返回一个二维数组，有些浪费内存空间了。
 func readCsvFile(filePath string) [][]string {
-	f, err := os.Open(filePath)
-	if err != nil {
-		log.Fatal("Unable to read file: "+filePath, err)
-	}
-	defer f.Close()
+	csvFileName := flag.String("csv", "problems.csv", "a csv file in the format of "+
+		"question, answer")
+	flag.Parse()
 
-	csvReader := csv.NewReader(f)
-	records, err := csvReader.ReadAll()
+	file, err := os.Open(*csvFileName)
 	if err != nil {
-		log.Fatal("Unable to read file: "+filePath, err)
+		exit(fmt.Sprintf("Failed to open csv file: %s", *csvFileName))
 	}
-	return records
+	r := csv.NewReader(file)
 }
 
-func main() {
-	records := readCsvFile(destination)
-	correctCount := 0
-	// 这里不需要判断 EOF，因为长度 records 的长度是固定的。
-	for _, record := range records {
-		quiz, answer := record[0], record[1]
-		fmt.Printf("what %s, sir? ", quiz)
-		//userInput :=
-		var userAnswer string
-		_, err := fmt.Scanln(&userAnswer)
-		if err != nil {
-			log.Fatal(err)
-		}
-		if userAnswer == answer {
-			correctCount++
-		}
-	}
-	fmt.Printf("You have answered %d questions", correctCount)
+func exit(msg string) {
+	fmt.Println(msg)
+	os.Exit(1)
 }
